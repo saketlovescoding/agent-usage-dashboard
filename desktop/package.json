@@ -1,10 +1,13 @@
 {
   "name": "agent-usage-desktop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Expandable tray usage tracker for Claude Code and Codex",
   "type": "module",
   "main": "main.js",
-  "author": { "name": "Saket", "email": "saketlovescoding@gmail.com" },
+  "author": {
+    "name": "Saket",
+    "email": "saketlovescoding@gmail.com"
+  },
   "homepage": "https://github.com/saketlovescoding/agent-usage-dashboard",
   "license": "MIT",
   "scripts": {
@@ -22,28 +25,74 @@
     "productName": "Agent Usage",
     "artifactName": "Agent-Usage-${version}-${os}-${arch}.${ext}",
     "asar": true,
-    "files": ["main.js", "package.json"],
-    "extraResources": [
-      { "from": "../src", "to": "app/src" },
-      { "from": "../public", "to": "app/public" },
-      { "from": "build/icon.png", "to": "icon.png" }
+    "files": [
+      "main.js",
+      "package.json"
     ],
-    "directories": { "output": "../dist", "buildResources": "build" },
+    "extraResources": [
+      {
+        "from": "../src",
+        "to": "app/src"
+      },
+      {
+        "from": "../public",
+        "to": "app/public"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "directories": {
+      "output": "../dist",
+      "buildResources": "build"
+    },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "category": "Utility",
       "icon": "build/icon.png",
       "synopsis": "Claude and Codex usage in your system tray",
-      "desktop": { "entry": { "StartupWMClass": "agent-usage" } }
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "agent-usage"
+        }
+      }
     },
     "deb": {
       "depends": [
-        "libgtk-3-0 | libgtk-3-0t64", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils",
-        "libatspi2.0-0", "libuuid1", "libsecret-1-0"
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
       ]
     },
-    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true },
-    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.utilities", "icon": "build/icon.png" }
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png"
+    }
   }
 }

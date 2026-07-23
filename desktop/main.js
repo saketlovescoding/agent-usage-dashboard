@@ -1,5 +1,5 @@
 import { app, BrowserWindow, Menu, nativeImage, screen, shell, Tray } from 'electron';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -8,12 +8,22 @@ const isPackaged = app.isPackaged;
 const appRoot = isPackaged ? join(process.resourcesPath, 'app') : join(here, '..');
 const API = 'http://127.0.0.1:4141';
 let tray, widget, dashboard, serverHandle, quitting = false;
+const logFile = join(app.getPath('userData'), 'agent-usage.log');
+const log = (message, error = '') => {
+  try { appendFileSync(logFile, `${new Date().toISOString()} ${message}${error ? `: ${error?.stack || error}` : ''}\n`); } catch { /* logging must never crash the tray */ }
+};
 
+// The compact dashboard does not need GPU acceleration. Disabling it also
+// avoids Chromium shared-memory/GPU crashes on hardened Linux installations.
+app.disableHardwareAcceleration();
 // Avoid the root-owned SUID helper requirement in portable AppImage builds.
-// The renderer remains isolated with Node disabled and only loads localhost UI.
-if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
-if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => showWidget());
+// Installed .deb builds use Electron's generated AppArmor/sandbox setup.
+if (process.platform === 'linux' && process.argv.includes('--no-sandbox')) app.commandLine.appendSwitch('no-sandbox');
+const hasLock = app.requestSingleInstanceLock();
+if (!hasLock) app.quit();
+else app.on('second-instance', () => showWidget());
+process.on('uncaughtException', error => log('Uncaught exception', error));
+process.on('unhandledRejection', error => log('Unhandled rejection', error));
 
 async function healthy() {
   try { return (await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(1500) })).ok; } catch { return false; }
@@ -34,7 +44,11 @@ function createWindows() {
     skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#0a0b0f',
     webPreferences: { contextIsolation: true, nodeIntegration: false }
   });
-  widget.loadURL(`${API}/widget.html`);
+  widget.loadURL(`${API}/widget.html`).catch(error => log('Widget failed to load', error));
+  widget.webContents.on('console-message', details => {
+    if (details.level === 'error') log(`Widget console error (${details.sourceId}:${details.lineNumber})`, details.message);
+  });
+  widget.webContents.on('render-process-gone', (_event, details) => log('Widget renderer exited', JSON.stringify(details)));
   widget.on('blur', () => { if (!widget.webContents.isDevToolsOpened()) widget.hide(); });
   widget.on('close', event => { if (!quitting) { event.preventDefault(); widget.hide(); } });
   widget.webContents.setWindowOpenHandler(({ url }) => { if (url.endsWith('#dashboard')) openDashboard(); else shell.openExternal(url); return { action: 'deny' }; });
@@ -70,10 +84,10 @@ function enableAutoStart() {
   } else app.setLoginItemSettings({ openAtLogin: true, openAsHidden: true });
 }
 
-app.whenReady().then(async () => {
+if (hasLock) app.whenReady().then(async () => {
   app.setName('Agent Usage');
   if (process.platform === 'win32') app.setAppUserModelId('com.saketlovescoding.agentusage');
-  try { await ensureServer(); } catch (error) { console.error('Could not start local usage service:', error); }
+  try { await ensureServer(); } catch (error) { log('Could not start local usage service', error); }
   createWindows();
   tray = new Tray(icon()); tray.setToolTip('Agent Usage — Claude & Codex');
   tray.on('click', toggleWidget);
