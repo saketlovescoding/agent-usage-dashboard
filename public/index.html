@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark"><meta name="description" content="Private local analytics for Claude Code and Codex">
+  <title>Agent Usage</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <a class="brand" href="/"><span class="brandmark">A</span><span>Agent Usage<small>Local analytics</small></span></a>
+      <nav><a class="active" href="#overview"><i>⌁</i> Overview</a><a href="#activity"><i>⌗</i> Activity</a><a href="#models"><i>◇</i> Models</a><a href="#projects"><i>▱</i> Projects</a><a href="#sessions"><i>≡</i> Sessions</a></nav>
+      <div class="privacy"><span>●</span><div><b>100% local</b><small>Your prompts never leave this machine.</small></div></div>
+      <div class="source-status"><div><span class="dot claude"></span>Claude Code <b id="claudeStatus">—</b></div><div><span class="dot codex"></span>Codex <b id="codexStatus">—</b></div></div>
+    </aside>
+    <main>
+      <header><button class="mobile-menu" aria-label="Open menu">☰</button><div><h1>Usage overview</h1><p id="subtitle">Loading local usage…</p></div><div class="actions"><button id="theme" title="Toggle theme">☼</button><a class="button secondary" id="export" href="/api/export.csv">Export CSV</a><button class="button" id="refresh"><span>↻</span> Refresh</button></div></header>
+      <section class="filters" aria-label="Report filters">
+        <label>Provider<select id="provider"><option value="all">All providers</option><option value="claude">Claude Code</option><option value="codex">Codex</option></select></label>
+        <label>Project<select id="project"><option value="all">All projects</option></select></label>
+        <label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label>
+        <button id="clear">Clear filters</button>
+      </section>
+      <div id="error" class="error hidden"></div>
+      <section class="metrics" id="overview">
+        <article><div class="metric-icon purple">↗</div><div><span>Total tokens</span><strong id="totalTokens">—</strong><small id="processedTokens">— processed with cache</small></div></article>
+        <article><div class="metric-icon green">$</div><div><span>Estimated API cost</span><strong id="cost">—</strong><small>Pricing estimate</small></div></article>
+        <article><div class="metric-icon blue">▣</div><div><span>Sessions</span><strong id="sessionCount">—</strong><small id="avgSession">— avg tokens</small></div></article>
+        <article><div class="metric-icon orange">⌁</div><div><span>Tool calls</span><strong id="tools">—</strong><small id="messages">— messages</small></div></article>
+      </section>
+      <section class="grid activity" id="activity">
+        <article class="card wide"><div class="card-head"><div><h2>Token activity</h2><p>Daily input and output volume</p></div><div class="legend"><span><i class="input"></i>Input</span><span><i class="output"></i>Output</span><span><i class="cache"></i>Cache</span></div></div><div id="chart" class="chart"></div></article>
+        <article class="card provider-card"><div class="card-head"><div><h2>Provider split</h2><p>By estimated cost</p></div></div><div id="donut" class="donut-wrap"></div></article>
+      </section>
+      <section id="limits" class="limits hidden"></section>
+      <section class="grid details">
+        <article class="card" id="models"><div class="card-head"><div><h2>Models</h2><p>Token and cost breakdown</p></div></div><div class="table-scroll"><table><thead><tr><th>Model</th><th>Tokens</th><th>Cache</th><th>Cost</th></tr></thead><tbody id="modelRows"></tbody></table></div></article>
+        <article class="card" id="projects"><div class="card-head"><div><h2>Top projects</h2><p>Where your agents work</p></div></div><div id="projectRows" class="rank-list"></div></article>
+      </section>
+      <section class="grid lower">
+        <article class="card"><div class="card-head"><div><h2>Working rhythm</h2><p>Sessions by hour of day</p></div><span class="streak" id="streak">—</span></div><div id="hours" class="hours"></div></article>
+        <article class="card"><div class="card-head"><div><h2>Key stats</h2><p>All selected activity</p></div></div><div id="keyStats" class="key-stats"></div></article>
+      </section>
+      <section class="card sessions" id="sessions"><div class="card-head"><div><h2>Recent sessions</h2><p>Metadata only — transcript content stays private</p></div><input id="search" type="search" placeholder="Search sessions…"></div><div class="table-scroll"><table><thead><tr><th>Provider</th><th>Project</th><th>Model</th><th>Started</th><th>Messages</th><th>Tokens</th><th>Duration</th><th>Cost</th></tr></thead><tbody id="sessionRows"></tbody></table></div></section>
+      <footer><span>Agent Usage Dashboard · Local-first & open source</span><span id="scanned">—</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body></html>
