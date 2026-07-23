@@ -25,12 +25,6 @@ A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI
 Requires Node.js 20 or newer.
 
 ```bash
-npx agent-usage-dashboard serve --open
-```
-
-Or clone and run:
-
-```bash
 git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
 cd agent-usage-dashboard
 npm install
@@ -44,7 +38,9 @@ Open <http://127.0.0.1:4141>. The server binds only to localhost by default.
 
 ```bash
 # NodeSource, nvm, fnm, distro Node 20+, or another Node installation works
-npm install -g agent-usage-dashboard
+git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
+cd agent-usage-dashboard
+npm install && npm link
 agent-usage serve --open
 ```
 
