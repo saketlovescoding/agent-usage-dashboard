@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const isPackaged = app.isPackaged;
 const appRoot = isPackaged ? join(process.resourcesPath, 'app') : join(here, '..');
 const API = 'http://127.0.0.1:4141';
-let tray, widget, dashboard, serverHandle, quitting = false;
+let tray, widget, dashboard, serverHandle, trayTimer, quitting = false;
 const logFile = join(app.getPath('userData'), 'agent-usage.log');
 const log = (message, error = '') => {
   try { appendFileSync(logFile, `${new Date().toISOString()} ${message}${error ? `: ${error?.stack || error}` : ''}\n`); } catch { /* logging must never crash the tray */ }
@@ -68,6 +68,55 @@ function showWidget() {
   widget.webContents.send('refresh'); widget.show(); widget.focus();
 }
 function toggleWidget() { widget.isVisible() ? widget.hide() : showWidget(); }
+function compact(value) {
+  const n = Number(value || 0);
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+  return `${Math.round(n)}`;
+}
+function localDay() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function trayMenu(report) {
+  const t = report?.totals;
+  const provider = name => report?.providers?.find(item => item.name === name);
+  const providerTokens = name => (provider(name)?.input || 0) + (provider(name)?.output || 0);
+  const summary = t ? [
+    { label: `Today  ·  ${compact(t.totalTokens)} tokens`, enabled: false },
+    { label: `Claude ${compact(providerTokens('claude'))}   ·   Codex ${compact(providerTokens('codex'))}`, enabled: false },
+    { type: 'separator' },
+    { label: `Cache read     ${compact(t.cacheRead)}`, enabled: false },
+    { label: `Sessions        ${t.sessions}`, enabled: false },
+    { label: `Messages       ${compact(t.messages)}`, enabled: false },
+    { label: `Tool calls       ${compact(t.toolCalls)}`, enabled: false },
+    { label: `Estimated cost   $${Number(t.cost || 0).toFixed(2)}`, enabled: false }
+  ] : [{ label: 'Usage is loading…', enabled: false }];
+  return Menu.buildFromTemplate([
+    ...summary,
+    { type: 'separator' },
+    { label: 'Show detailed view', click: showWidget },
+    { label: 'Open full dashboard', click: openDashboard },
+    { label: 'Refresh usage', click: refreshTrayMenu },
+    { type: 'separator' },
+    { label: 'Quit Agent Usage', click: () => { quitting = true; app.quit(); } }
+  ]);
+}
+async function refreshTrayMenu() {
+  if (!tray) return;
+  try {
+    const today = localDay();
+    const response = await fetch(`${API}/api/usage?from=${today}&to=${today}&refresh=1`, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const report = await response.json();
+    tray.setContextMenu(trayMenu(report));
+    tray.setToolTip(`Agent Usage — ${compact(report.totals.totalTokens)} tokens today`);
+  } catch (error) {
+    log('Could not refresh tray menu', error);
+    tray.setContextMenu(trayMenu(null));
+  }
+}
 function openDashboard() {
   if (dashboard && !dashboard.isDestroyed()) { dashboard.show(); dashboard.focus(); return; }
   dashboard = new BrowserWindow({ width: 1240, height: 820, minWidth: 760, minHeight: 580, backgroundColor: '#0a0b0f', title: 'Agent Usage' });
@@ -90,14 +139,22 @@ if (hasLock) app.whenReady().then(async () => {
   try { await ensureServer(); } catch (error) { log('Could not start local usage service', error); }
   createWindows();
   tray = new Tray(icon()); tray.setToolTip('Agent Usage — Claude & Codex');
-  tray.on('click', toggleWidget);
-  tray.on('right-click', () => tray.popUpContextMenu(Menu.buildFromTemplate([
-    { label: 'Show usage', click: showWidget }, { label: 'Open full dashboard', click: openDashboard },
-    { type: 'separator' }, { label: 'Quit Agent Usage', click: () => { quitting = true; app.quit(); } }
-  ])));
+  if (process.platform === 'linux') {
+    // GNOME/Ubuntu AppIndicator owns panel clicks and displays a DBusMenu.
+    // A native context menu is therefore required for a reliable click target.
+    tray.setContextMenu(trayMenu(null));
+  } else {
+    tray.on('click', toggleWidget);
+    tray.on('right-click', () => tray.popUpContextMenu(trayMenu(null)));
+  }
+  await refreshTrayMenu();
+  trayTimer = setInterval(refreshTrayMenu, 60_000);
   enableAutoStart();
   if (!process.argv.includes('--hidden')) showWidget();
 });
 app.on('window-all-closed', event => event?.preventDefault?.());
 app.on('before-quit', () => { quitting = true; });
-app.on('will-quit', async () => { if (serverHandle) await serverHandle.close(); });
+app.on('will-quit', async () => {
+  if (trayTimer) clearInterval(trayTimer);
+  if (serverHandle) await serverHandle.close();
+});
