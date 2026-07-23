@@ -82,6 +82,6 @@ export function aggregate(data, filters = {}) {
     providers: grouped(sessions, 'provider'), projects: grouped(sessions, 'project'), models: modelGroups(sessions),
     hours, streak: streak(daily), rateLimits: latestLimits,
     sessions: sessions.map(({ events, file, ...s }) => ({ ...s, eventCount: events.length })),
-    discovery: { claude: data.roots.claude, codex: data.roots.codex, files: data.files.length }
+    discovery: { claude: data.roots.claude, codex: data.roots.codex, pi: data.roots.pi, files: data.files.length }
   };
 }

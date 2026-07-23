@@ -23,10 +23,11 @@ Usage:
 Options:
   --claude-dir PATH   Override Claude config directory
   --codex-dir PATH    Override Codex home directory
+  --pi-dir PATH       Override Pi session directory (Claude/Codex models only)
   --config PATH       JSON config with a "prices" object
   --refresh           Force a fresh scan (dashboard refreshes automatically)
 
-Environment: CLAUDE_CONFIG_DIR, CODEX_HOME, PORT
+Environment: CLAUDE_CONFIG_DIR, CODEX_HOME, PI_CODING_AGENT_SESSION_DIR, PORT
 No transcript or prompt content is read into reports or sent over the network.
 `;
 
@@ -35,6 +36,7 @@ async function options() {
   const roots = defaultRoots();
   roots.claude = resolve(String(arg('claude-dir', config.claudeDir || roots.claude)));
   roots.codex = resolve(String(arg('codex-dir', config.codexDir || roots.codex)));
+  roots.pi = resolve(String(arg('pi-dir', config.piDir || roots.pi)));
   return { roots, prices: config.prices || {}, config };
 }
 function filters() { return { provider: arg('provider'), project: arg('project'), from: arg('from'), to: arg('to') }; }
@@ -45,15 +47,16 @@ async function main() {
   if (command === 'serve') {
     const app = await startServer({ ...opts, host: arg('host', opts.config.host || '127.0.0.1'), port: arg('port', process.env.PORT || opts.config.port || 4141), open: Boolean(arg('open', false)) });
     console.log(`\n  Agent Usage Dashboard is running at ${app.url}`);
-    console.log(`  Claude: ${opts.roots.claude}\n  Codex:  ${opts.roots.codex}\n  Press Ctrl+C to stop.\n`);
+    console.log(`  Claude: ${opts.roots.claude}\n  Codex:  ${opts.roots.codex}\n  Pi:     ${opts.roots.pi}\n  Press Ctrl+C to stop.\n`);
     return;
   }
   const data = await scanAll(opts); const report = aggregate(data, filters());
   if (command === 'doctor') {
     console.log('Agent Usage Dashboard diagnostics\n');
     console.log(`Node      ${process.version} (${process.platform}/${process.arch})`);
-    console.log(`Claude    ${opts.roots.claude} — ${data.sessions.filter(x => x.provider === 'claude').length} sessions`);
-    console.log(`Codex     ${opts.roots.codex} — ${data.sessions.filter(x => x.provider === 'codex').length} sessions`);
+    console.log(`Claude    ${opts.roots.claude} — ${data.sessions.filter(x => x.provider === 'claude' && x.source !== 'pi').length} native sessions`);
+    console.log(`Codex     ${opts.roots.codex} — ${data.sessions.filter(x => x.provider === 'codex' && x.source !== 'pi').length} native sessions`);
+    console.log(`Pi        ${opts.roots.pi} — ${data.sessions.filter(x => x.source === 'pi').length} Claude/Codex sessions`);
     console.log(`Files     ${data.files.length} JSONL files discovered`); return;
   }
   if (command === 'report') {

@@ -1,6 +1,6 @@
 # Agent Usage Dashboard
 
-A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI Codex** usage. It scans the JSONL session metadata already stored by the official CLIs and turns it into useful local analytics.
+A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI Codex** usage. It scans JSONL session metadata stored by the official CLIs, plus Pi sessions that use Claude or Codex models, and turns it into useful local analytics.
 
 - No account, API key, database, telemetry, or cloud service
 - Does not display, export, or send prompts, responses, source code, or credentials
@@ -81,8 +81,11 @@ By default the scanner reads:
 |---|---|
 | Claude Code | `~/.claude/projects/**/*.jsonl` |
 | Codex | `~/.codex/sessions/**/*.jsonl` |
+| Pi with Claude/Codex models | `~/.pi/agent/sessions/**/*.jsonl` |
 
-Override paths with `--claude-dir`, `--codex-dir`, `CLAUDE_CONFIG_DIR`, or `CODEX_HOME`. Corrupt and partially-written JSONL records are safely skipped. New log changes are detected with portable polling, including on Linux where recursive filesystem watches are not generally available.
+Override paths with `--claude-dir`, `--codex-dir`, `--pi-dir`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, or `PI_CODING_AGENT_SESSION_DIR`. Corrupt and partially-written JSONL records are safely skipped. New log changes are detected with portable polling, including on Linux where recursive filesystem watches are not generally available.
+
+Pi records each assistant message's underlying provider, model, usage, and cost. These are attributed to Claude or Codex in the dashboard. This lets activity performed through Pi appear alongside native CLI activity without reading transcript content.
 
 The parser intentionally extracts only timestamps, working-directory/project names, models, usage counters, event types, durations, and rate-limit snapshots. API responses remove source log paths and token events from session rows.
 

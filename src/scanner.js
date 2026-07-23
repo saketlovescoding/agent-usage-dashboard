@@ -10,6 +10,7 @@ export function defaultRoots(env = process.env) {
   return {
     claude: resolve(env.CLAUDE_CONFIG_DIR || (platform() === 'win32' ? join(home, '.claude') : join(home, '.claude'))),
     codex: resolve(env.CODEX_HOME || (platform() === 'win32' ? join(home, '.codex') : join(home, '.codex'))),
+    pi: resolve(env.PI_CODING_AGENT_SESSION_DIR || join(home, '.pi', 'agent', 'sessions')),
     appData
   };
 }
@@ -47,7 +48,7 @@ function projectName(cwd, fallback = 'Unknown') {
 }
 
 function contentToolCalls(content) {
-  return Array.isArray(content) ? content.filter(x => x?.type === 'tool_use' || x?.type === 'function_call').length : 0;
+  return Array.isArray(content) ? content.filter(x => ['tool_use', 'function_call', 'toolCall'].includes(x?.type)).length : 0;
 }
 
 export async function scanClaude(root, customPrices = {}) {
@@ -134,6 +135,56 @@ export async function scanCodex(root, customPrices = {}) {
   return { sessions, files };
 }
 
+function piProvider(provider = '', model = '') {
+  if (/anthropic|claude/i.test(`${provider} ${model}`)) return 'claude';
+  if (/openai|codex|gpt-|^o\d/i.test(`${provider} ${model}`)) return 'codex';
+  return null;
+}
+
+export async function scanPi(root, customPrices = {}) {
+  const files = findJsonl(root);
+  const sessions = [];
+  for (const file of files) {
+    let header = { id: basename(file, '.jsonl'), cwd: '', timestamp: '' };
+    let currentProvider = null, currentModel = 'unknown';
+    const groups = new Map();
+    const get = provider => {
+      if (!groups.has(provider)) groups.set(provider, { provider, source: 'pi', id: `${header.id}:${provider}`, file, project: projectName(header.cwd, projectName(dirname(file))), cwd: header.cwd, model: currentModel, startedAt: header.timestamp, endedAt: header.timestamp, messages: 0, userMessages: 0, assistantMessages: 0, toolCalls: 0, durationMs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, reasoning: 0, cost: 0, events: [], rateLimits: null });
+      return groups.get(provider);
+    };
+    await readJsonLines(file, d => {
+      if (d.type === 'session') { header = { ...header, ...d }; return; }
+      if (d.type === 'model_change') {
+        currentModel = d.modelId || currentModel; currentProvider = piProvider(d.provider, currentModel) || currentProvider;
+        return;
+      }
+      const m = d.type === 'message' ? d.message : null;
+      if (m?.role === 'assistant') {
+        currentProvider = piProvider(m.provider, m.model) || currentProvider;
+        currentModel = m.model || currentModel;
+      }
+      const provider = currentProvider || piProvider('', currentModel);
+      if (!provider) return;
+      const session = get(provider), ts = d.timestamp || (m?.timestamp ? new Date(m.timestamp).toISOString() : '');
+      session.startedAt ||= ts; if (ts) session.endedAt = ts;
+      session.model = currentModel; session.cwd = header.cwd; session.project = projectName(header.cwd, session.project);
+      if (m?.role === 'user') { session.messages++; session.userMessages++; }
+      if (m?.role === 'assistant') { session.messages++; session.assistantMessages++; session.toolCalls += contentToolCalls(m.content); }
+      const raw = m?.usage || ((d.type === 'compaction' || d.type === 'branch_summary') ? d.usage : null);
+      if (!raw) return;
+      const usage = { input: Number(raw.input || 0), output: Number(raw.output || 0), cacheRead: Number(raw.cacheRead || 0), cacheWrite: Number(raw.cacheWrite || 0), reasoning: Number(raw.reasoning || 0) };
+      const cost = Number(raw.cost?.total ?? estimateCost(usage, currentModel, customPrices));
+      session.input += usage.input; session.output += usage.output; session.cacheRead += usage.cacheRead; session.cacheWrite += usage.cacheWrite; session.reasoning += usage.reasoning; session.cost += cost;
+      session.events.push({ timestamp: ts || session.startedAt, model: currentModel, ...usage, cost });
+    });
+    for (const session of groups.values()) {
+      session.durationMs = session.startedAt && session.endedAt ? Math.max(0, new Date(session.endedAt) - new Date(session.startedAt)) : 0;
+      sessions.push(session);
+    }
+  }
+  return { sessions, files };
+}
+
 export function loadConfig(path) {
   if (!path || !existsSync(path)) return {};
   try { return JSON.parse(readFileSync(path, 'utf8')); } catch (e) { throw new Error(`Invalid config ${path}: ${e.message}`); }
@@ -141,8 +192,8 @@ export function loadConfig(path) {
 
 export async function scanAll(options = {}) {
   const roots = options.roots || defaultRoots();
-  const [claude, codex] = await Promise.all([
-    scanClaude(roots.claude, options.prices), scanCodex(roots.codex, options.prices)
+  const [claude, codex, pi] = await Promise.all([
+    scanClaude(roots.claude, options.prices), scanCodex(roots.codex, options.prices), scanPi(roots.pi, options.prices)
   ]);
-  return { generatedAt: new Date().toISOString(), roots, sessions: [...claude.sessions, ...codex.sessions].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt))), files: [...claude.files, ...codex.files] };
+  return { generatedAt: new Date().toISOString(), roots, sessions: [...claude.sessions, ...codex.sessions, ...pi.sessions].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt))), files: [...claude.files, ...codex.files, ...pi.files] };
 }

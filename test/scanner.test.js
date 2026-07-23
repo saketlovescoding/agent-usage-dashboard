@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { scanAll, findJsonl } from '../src/scanner.js';
+import { scanAll, scanPi, findJsonl } from '../src/scanner.js';
 import { aggregate } from '../src/aggregate.js';
 
 function line(x) { return JSON.stringify(x); }
@@ -39,6 +39,20 @@ test('discovers JSONL recursively and parses both providers', async t => {
   const codex = data.sessions.find(s => s.provider === 'codex');
   assert.deepEqual({ input:codex.input, output:codex.output, cache:codex.cacheRead, reasoning:codex.reasoning, tools:codex.toolCalls }, { input:160, output:25, cache:30, reasoning:8, tools:1 });
   assert.equal(codex.events.length, 2, 'unchanged cumulative events are deduplicated');
+});
+
+test('parses Pi sessions using their underlying Claude or Codex provider', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'agent-usage-pi-')); t.after(() => rmSync(root, { recursive:true, force:true }));
+  mkdirSync(join(root, '--tmp-app--'), { recursive:true });
+  writeFileSync(join(root, '--tmp-app--', 'session.jsonl'), [
+    line({ type:'session', version:3, id:'pi-session', timestamp:'2025-01-03T09:00:00Z', cwd:'/tmp/pi-app' }),
+    line({ type:'model_change', id:'1', parentId:null, timestamp:'2025-01-03T09:00:01Z', provider:'openai-codex', modelId:'gpt-5-codex' }),
+    line({ type:'message', id:'2', parentId:'1', timestamp:'2025-01-03T09:00:02Z', message:{ role:'user', content:'private' } }),
+    line({ type:'message', id:'3', parentId:'2', timestamp:'2025-01-03T09:00:03Z', message:{ role:'assistant', provider:'openai-codex', model:'gpt-5-codex', content:[{type:'toolCall'}], usage:{ input:200, output:30, cacheRead:50, cacheWrite:0, reasoning:7, cost:{ total:0.123 } } } })
+  ].join('\n'));
+  const result = await scanPi(root);
+  assert.equal(result.sessions.length, 1);
+  assert.deepEqual({ provider:result.sessions[0].provider, source:result.sessions[0].source, project:result.sessions[0].project, input:result.sessions[0].input, cost:result.sessions[0].cost, tools:result.sessions[0].toolCalls }, { provider:'codex', source:'pi', project:'pi-app', input:200, cost:0.123, tools:1 });
 });
 
 test('aggregation filters and creates breakdowns', async t => {
