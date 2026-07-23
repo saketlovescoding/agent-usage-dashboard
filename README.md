@@ -4,8 +4,8 @@ A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI
 
 - No account, API key, database, telemetry, or cloud service
 - Does not display, export, or send prompts, responses, source code, or credentials
-- Works on Linux, macOS, and Windows
-- Zero runtime dependencies
+- CLI works on Linux, macOS, and Windows with zero runtime dependencies
+- Downloadable Linux tray app—no repository clone, terminal, Node.js, or logout required
 
 ## What it shows
 
@@ -20,9 +20,22 @@ A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI
 
 > This reports token activity recorded by local CLIs. Subscription quota and API billing are separate systems. Codex rate-limit values are the most recent snapshots in its local event log, not a live billing API.
 
-## Quick start
+## Download the desktop app
 
-Requires Node.js 20 or newer.
+Linux users can install it without cloning this repository or installing Node.js:
+
+1. Open the [latest release](https://github.com/saketlovescoding/agent-usage-dashboard/releases/latest).
+2. Download `Agent-Usage-…-linux-amd64.deb`.
+3. Double-click the file and choose **Install**.
+4. Open **Agent Usage** from the applications menu.
+
+A compact token count appears in the system tray. Click it to expand today's tokens, cache usage, sessions, tool calls, provider split, rate limits, and estimated cost. It starts automatically on future logins and does **not** require a GNOME extension or logout.
+
+The app includes its local scanner and dashboard. It does not upload usage or transcript data.
+
+## Run from source / use the CLI
+
+Requires Node.js 20 or newer:
 
 ```bash
 git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
@@ -32,40 +45,14 @@ npm test
 npm start
 ```
 
-Open <http://127.0.0.1:4141>. The server binds only to localhost by default.
-
-### GNOME panel widget
-
-On Ubuntu/GNOME, install the compact panel integration:
-
-```bash
-npm run install:gnome
-```
-
-It adds a live token count to the top panel. Click it to expand today's tokens, cache usage, sessions, messages, tool calls, provider split, and cost, or open the full dashboard. The installer also creates a user-level systemd service so tracking starts automatically after login.
-
-If GNOME has already cached its extension list, log out and back in once, then enable **Agent Usage** in the Extensions app. Remove everything with `npm run uninstall:gnome`.
-
-### Linux
-
-```bash
-# NodeSource, nvm, fnm, distro Node 20+, or another Node installation works
-git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
-cd agent-usage-dashboard
-npm install && npm link
-agent-usage serve --open
-```
-
-`--open` uses `xdg-open`; omit it on a headless server and use an SSH tunnel:
+Open <http://127.0.0.1:4141>. The server binds only to localhost. On a headless Linux server, use an SSH tunnel:
 
 ```bash
 ssh -L 4141:127.0.0.1:4141 user@server
 agent-usage serve
 ```
 
-### macOS / Windows
-
-The same npm commands work. On Windows use PowerShell or Windows Terminal. The scanner honors `USERPROFILE`, `APPDATA`, `CLAUDE_CONFIG_DIR`, and `CODEX_HOME`.
+The source CLI works on Linux, macOS, and Windows. On Windows use PowerShell or Windows Terminal. The scanner honors `USERPROFILE`, `APPDATA`, `CLAUDE_CONFIG_DIR`, and `CODEX_HOME`.
 
 ## CLI
 

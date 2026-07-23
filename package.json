@@ -9,8 +9,10 @@
     "dev": "node --watch src/cli.js serve",
     "install:gnome": "bash scripts/install-gnome.sh",
     "uninstall:gnome": "bash scripts/uninstall-gnome.sh",
+    "desktop:dev": "npm run dev --prefix desktop",
+    "desktop:linux": "npm run dist:linux --prefix desktop",
     "test": "node --test",
-    "check": "node --check src/cli.js && node --check src/scanner.js && node --check public/app.js"
+    "check": "node --check src/cli.js && node --check src/scanner.js && node --check public/app.js && node --check public/widget.js && node --check desktop/main.js"
   },
   "engines": { "node": ">=20" },
   "keywords": ["claude-code", "codex", "usage", "tokens", "analytics", "dashboard"],

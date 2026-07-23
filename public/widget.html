@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Usage</title><link rel="stylesheet" href="/widget.css"></head>
+<body><main>
+  <header><div class="mark">A</div><div><h1>Agent Usage</h1><p id="updated">Loading today’s activity…</p></div><button onclick="window.close()" aria-label="Close">×</button></header>
+  <section class="hero"><span>Today’s tokens</span><strong id="tokens">—</strong><div class="split"><span><i class="claude"></i>Claude <b id="claude">—</b></span><span><i class="codex"></i>Codex <b id="codex">—</b></span></div></section>
+  <section class="metrics"><article><span>Cache read</span><b id="cache">—</b></article><article><span>Est. cost</span><b id="cost">—</b></article><article><span>Sessions</span><b id="sessions">—</b></article><article><span>Tool calls</span><b id="tools">—</b></article></section>
+  <section id="limits" class="limits hidden"></section>
+  <section class="activity"><div class="title"><b>Recent activity</b><span id="messages">— messages</span></div><div id="bars" class="bars"></div><div class="axis"><span>7 days ago</span><span>Today</span></div></section>
+  <div id="error" class="error hidden"></div>
+  <footer><button id="refresh">↻ Refresh</button><a href="http://127.0.0.1:4141/#dashboard" target="_blank">Full dashboard ↗</a></footer>
+</main><script src="/widget.js"></script></body></html>
