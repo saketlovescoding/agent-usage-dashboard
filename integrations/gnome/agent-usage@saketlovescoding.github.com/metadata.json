@@ -1,0 +1,8 @@
+{
+  "uuid": "agent-usage@saketlovescoding.github.com",
+  "name": "Agent Usage",
+  "description": "Expandable Claude and Codex usage in the GNOME top panel",
+  "shell-version": ["46", "47", "48", "49"],
+  "url": "https://github.com/saketlovescoding/agent-usage-dashboard",
+  "version": 1
+}

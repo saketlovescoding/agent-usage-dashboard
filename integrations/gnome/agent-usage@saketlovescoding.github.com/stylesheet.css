@@ -1,0 +1,29 @@
+.agent-usage-panel-label {
+  font-weight: 600;
+  margin-left: 5px;
+}
+.agent-usage-heading {
+  font-size: 1.08em;
+  font-weight: 700;
+}
+.agent-usage-subheading {
+  color: #9a9a9a;
+  font-size: 0.85em;
+  padding-bottom: 6px;
+}
+.agent-usage-card {
+  min-width: 300px;
+  padding: 10px 14px;
+}
+.agent-usage-row {
+  padding: 5px 0;
+}
+.agent-usage-key {
+  color: #a8a8a8;
+}
+.agent-usage-value {
+  font-weight: 600;
+}
+.agent-usage-provider-dot-claude { color: #d97757; }
+.agent-usage-provider-dot-codex { color: #6ee7b7; }
+.agent-usage-error { color: #ff8a8a; }

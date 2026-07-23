@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node src/cli.js serve",
     "dev": "node --watch src/cli.js serve",
+    "install:gnome": "bash scripts/install-gnome.sh",
+    "uninstall:gnome": "bash scripts/uninstall-gnome.sh",
     "test": "node --test",
     "check": "node --check src/cli.js && node --check src/scanner.js && node --check public/app.js"
   },

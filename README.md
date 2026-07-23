@@ -34,6 +34,18 @@ npm start
 
 Open <http://127.0.0.1:4141>. The server binds only to localhost by default.
 
+### GNOME panel widget
+
+On Ubuntu/GNOME, install the compact panel integration:
+
+```bash
+npm run install:gnome
+```
+
+It adds a live token count to the top panel. Click it to expand today's tokens, cache usage, sessions, messages, tool calls, provider split, and cost, or open the full dashboard. The installer also creates a user-level systemd service so tracking starts automatically after login.
+
+If GNOME has already cached its extension list, log out and back in once, then enable **Agent Usage** in the Extensions app. Remove everything with `npm run uninstall:gnome`.
+
 ### Linux
 
 ```bash
