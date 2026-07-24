@@ -1,104 +1,116 @@
-# Agent Usage Dashboard
+<p align="center">
+  <img src="desktop/build/icon.png" width="96" alt="Agent Usage logo">
+</p>
 
-A fast, private dashboard and CLI for understanding **Claude Code** and **OpenAI Codex** usage. It scans JSONL session metadata stored by the official CLIs, plus Pi sessions that use Claude or Codex models, and turns it into useful local analytics.
+<h1 align="center">Agent Usage</h1>
 
-- No account, API key, database, telemetry, or cloud service
-- Does not display, export, or send prompts, responses, source code, or credentials
-- CLI works on Linux, macOS, and Windows with zero runtime dependencies
-- Downloadable Linux tray app—no repository clone, terminal, Node.js, or logout required
+<p align="center">
+  <strong>Claude Code and Codex usage, finally in one place.</strong><br>
+  A polished, private system-tray app and analytics dashboard that runs entirely on your machine.
+</p>
 
-## What it shows
+<p align="center">
+  <a href="https://github.com/saketlovescoding/agent-usage-dashboard/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/saketlovescoding/agent-usage-dashboard?style=flat-square&color=8b5cf6"></a>
+  <a href="https://github.com/saketlovescoding/agent-usage-dashboard/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/saketlovescoding/agent-usage-dashboard/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/saketlovescoding/agent-usage-dashboard/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/saketlovescoding/agent-usage-dashboard/total?style=flat-square"></a>
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-Ubuntu%20%7C%20GNOME-f59e0b?style=flat-square&logo=linux&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square"></a>
+  <img alt="Local first" src="https://img.shields.io/badge/privacy-100%25%20local-22c55e?style=flat-square">
+</p>
 
-- Input, output, cache-read, cache-write, reasoning, and processed tokens
-- Transparent API-cost estimates by model
-- Sessions, messages, tool calls, active time, active days, and streaks
-- Daily usage chart, hourly working rhythm, provider share, model breakdown
-- Project rankings and searchable session metadata
-- Latest Codex 5-hour/weekly rate-limit snapshots when present in logs
-- Provider/project/date filters, JSON and CSV exports, live updates
-- A terminal report for scripts and SSH sessions
+<p align="center">
+  <a href="https://github.com/saketlovescoding/agent-usage-dashboard/releases/latest"><strong>Download</strong></a>
+  · <a href="#what-you-get">Features</a>
+  · <a href="#privacy-by-design">Privacy</a>
+  · <a href="#cli-and-local-api">CLI</a>
+</p>
 
-> This reports token activity recorded by local CLIs. Subscription quota and API billing are separate systems. Codex rate-limit values are the most recent snapshots in its local event log, not a live billing API.
+![Agent Usage dashboard](docs/images/dashboard.png)
 
-## Download the desktop app
+## Stop guessing where your tokens went
 
-Linux users can install it without cloning this repository or installing Node.js:
+Agent Usage turns the session metadata already recorded by Claude Code, OpenAI Codex, and Pi into useful local analytics. See today's activity from the system tray, then open the full dashboard when you need model, project, cost, cache, or session-level detail.
 
-1. Open the [latest release](https://github.com/saketlovescoding/agent-usage-dashboard/releases/latest).
+No account. No API key. No hosted database. No telemetry. No transcript uploads.
+
+## Install on Linux
+
+1. Open the **[latest release](https://github.com/saketlovescoding/agent-usage-dashboard/releases/latest)**.
 2. Download `Agent-Usage-…-linux-amd64.deb`.
 3. Double-click the file and choose **Install**.
-4. Open **Agent Usage** from the applications menu.
+4. Open **Agent Usage** from your applications menu.
 
-A compact token count appears in the system tray. Click it to expand today's tokens, cache usage, sessions, tool calls, provider split, rate limits, and estimated cost. It starts automatically on future logins and does **not** require a GNOME extension or logout.
+That is it. The app appears in the top panel and starts automatically on future logins. There is no repository to clone, server to configure, Node.js to install, or GNOME extension/logout cycle.
 
-The app includes its local scanner and dashboard. It does not upload usage or transcript data.
+> **Ubuntu / Debian direct download:** [Agent Usage v1.1.2](https://github.com/saketlovescoding/agent-usage-dashboard/releases/download/v1.1.2/Agent-Usage-1.1.2-linux-amd64.deb)
 
-## Run from source / use the CLI
+## What you get
 
-Requires Node.js 20 or newer:
+<table>
+<tr>
+<td width="38%"><img src="docs/images/tray-details.png" alt="Expandable Agent Usage tray view"></td>
+<td valign="top">
 
-```bash
-git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
-cd agent-usage-dashboard
-npm install
-npm test
-npm start
-```
+### At a glance
 
-Open <http://127.0.0.1:4141>. The server binds only to localhost. On a headless Linux server, use an SSH tunnel:
+- Native GNOME/Ubuntu panel menu
+- Expandable compact usage view
+- Today's token and cache totals
+- Claude versus Codex split
+- Session, message, and tool-call counts
+- Codex 5-hour and weekly limit snapshots
+- One-click access to the complete dashboard
+- Automatic refresh and login startup
 
-```bash
-ssh -L 4141:127.0.0.1:4141 user@server
-agent-usage serve
-```
+</td>
+</tr>
+</table>
 
-The source CLI works on Linux, macOS, and Windows. On Windows use PowerShell or Windows Terminal. The scanner honors `USERPROFILE`, `APPDATA`, `CLAUDE_CONFIG_DIR`, and `CODEX_HOME`.
+### Full analytics dashboard
 
-## CLI
+- Input, output, cache-read, cache-write, reasoning, and processed tokens
+- Transparent per-model API-cost estimates
+- Daily activity chart and hourly working rhythm
+- Provider, model, project, and session breakdowns
+- Active days, streaks, duration, and tool usage
+- Provider, project, and date filters
+- Searchable session metadata
+- JSON and CSV exports
+- Live updates as local logs change
+- Responsive dark and light themes
 
-```text
-agent-usage serve [--port 4141] [--host 127.0.0.1] [--open]
-agent-usage report [--provider claude|codex] [--project NAME]
-                   [--from YYYY-MM-DD] [--to YYYY-MM-DD]
-agent-usage export [--output usage.json]
-agent-usage doctor
-```
+## Supported sources
 
-Examples:
+| Source | Default location | What is collected |
+|---|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` | Usage counters and session metadata |
+| OpenAI Codex | `~/.codex/sessions/**/*.jsonl` | Usage counters, rate-limit snapshots, and metadata |
+| Pi using Claude/Codex | `~/.pi/agent/sessions/**/*.jsonl` | Underlying provider, model, usage, and cost |
 
-```bash
-agent-usage report --provider codex --from 2025-01-01
-agent-usage export --output ~/usage-summary.json
-agent-usage serve --claude-dir /mnt/home/.claude --codex-dir /mnt/home/.codex
-```
+Agent Usage tolerates corrupt and partially-written JSONL records. Codex cumulative counters are converted into deltas and duplicate snapshots are ignored.
 
-## Discovery
+## Privacy by design
 
-By default the scanner reads:
+Agent Usage intentionally extracts only:
 
-| Provider | Path |
-|---|---|
-| Claude Code | `~/.claude/projects/**/*.jsonl` |
-| Codex | `~/.codex/sessions/**/*.jsonl` |
-| Pi with Claude/Codex models | `~/.pi/agent/sessions/**/*.jsonl` |
+- timestamps
+- provider and model names
+- working-directory/project names
+- numeric usage counters
+- event types, durations, and rate-limit snapshots
 
-Override paths with `--claude-dir`, `--codex-dir`, `--pi-dir`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, or `PI_CODING_AGENT_SESSION_DIR`. Corrupt and partially-written JSONL records are safely skipped. New log changes are detected with portable polling, including on Linux where recursive filesystem watches are not generally available.
+It does **not** display, export, or transmit prompts, responses, source code, images, credentials, or API tokens. The scanner and dashboard bind to `127.0.0.1`, make no analytics calls, and require no cloud account.
 
-Pi records each assistant message's underlying provider, model, usage, and cost. These are attributed to Claude or Codex in the dashboard. This lets activity performed through Pi appear alongside native CLI activity without reading transcript content.
+> Project names and usage metadata are still personal information. Keep the local service bound to localhost unless you place it behind authentication.
 
-The parser intentionally extracts only timestamps, working-directory/project names, models, usage counters, event types, durations, and rate-limit snapshots. API responses remove source log paths and token events from session rows.
+## Cost estimates
 
-## Cost estimates and configuration
-
-Costs are estimates based on editable per-million-token rates in [`src/pricing.js`](src/pricing.js). They are **not invoices**. Model prices change, subscription usage may not be billed per token, providers can apply tiers, and an unknown model has a $0 estimate rather than a misleading fallback.
-
-Use exact model overrides in a JSON config:
+Cost values are estimates, not invoices. Rates are defined in [`src/pricing.js`](src/pricing.js) and can be overridden for an exact model name:
 
 ```json
 {
-  "port": 4141,
   "prices": {
-    "my-model-name": {
+    "my-model": {
       "input": 2.5,
       "output": 10,
       "cacheRead": 0.25,
@@ -108,39 +120,63 @@ Use exact model overrides in a JSON config:
 }
 ```
 
+Subscription quotas and API billing are separate systems. An unknown model receives a `$0` estimate instead of an invented fallback price.
+
+## Run from source
+
+The scanner and web dashboard have zero runtime dependencies and require Node.js 20 or newer:
+
 ```bash
-agent-usage serve --config ~/.config/agent-usage.json
+git clone https://github.com/saketlovescoding/agent-usage-dashboard.git
+cd agent-usage-dashboard
+npm install
+npm test
+npm start
 ```
 
-Codex's `cached_input_tokens` is a subset of `input_tokens`; the cost estimator subtracts it from regular input before applying the cache rate. Claude's cache fields are reported separately by Claude Code.
+Open [http://127.0.0.1:4141](http://127.0.0.1:4141).
 
-## Local API
+Override discovery paths with `--claude-dir`, `--codex-dir`, `--pi-dir`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, or `PI_CODING_AGENT_SESSION_DIR`.
 
-The dashboard exposes a localhost-only JSON API:
+## CLI and local API
+
+```text
+agent-usage serve [--port 4141] [--host 127.0.0.1] [--open]
+agent-usage report [--provider claude|codex] [--project NAME]
+                   [--from YYYY-MM-DD] [--to YYYY-MM-DD]
+agent-usage export [--output usage.json]
+agent-usage doctor
+```
 
 ```text
 GET /api/health
-GET /api/usage?provider=codex&project=my-app&from=2025-01-01&to=2025-12-31
+GET /api/usage?provider=codex&project=my-app&from=2026-01-01
 GET /api/export.csv
-GET /api/events             # Server-Sent Events for refresh notifications
+GET /api/events
 ```
 
-If you bind with `--host 0.0.0.0`, put the app behind authentication. It contains project names and usage metadata even though it never exposes transcript contents.
+The source CLI works on Linux, macOS, and Windows. The downloadable tray package currently targets Debian/Ubuntu x64.
 
 ## Development
 
 ```bash
-npm test       # fixture-based parser and aggregation tests
-npm run check  # syntax checks
-npm run dev    # restart server after source edits
+npm test                 # Parser and aggregation fixtures
+npm run check            # JavaScript syntax checks
+npm run dev              # Live-reloading local dashboard
+npm run desktop:dev      # Desktop tray development
+npm run desktop:linux    # Build .deb and AppImage packages
 ```
 
-The project uses only Node core modules. The browser UI uses plain HTML, CSS, SVG, and JavaScript, with no CDN requests.
+Releases are built by GitHub Actions. CI runs on Linux, macOS, and Windows with Node.js 20 and 22.
 
 ## Data accuracy
 
-Claude Code and Codex session files are implementation details and may evolve. The parser is defensive and covered with fixtures for current structures. Codex emits cumulative token counters; identical snapshots are ignored and increasing snapshots are converted into deltas. If a provider changes its local schema, please open an issue with a sanitized record containing keys and numeric values only.
+Claude Code and Codex session formats are implementation details and may evolve. The parser is defensive and fixture-tested against current structures. If a provider changes its schema, open an issue with a sanitized record containing keys and numeric values only.
+
+## Contributing
+
+Issues and pull requests are welcome. Useful contributions include parser fixtures for new schema versions, updated public pricing, additional package targets, and accessibility improvements.
 
 ## License
 
-MIT
+[MIT](LICENSE) © Saket

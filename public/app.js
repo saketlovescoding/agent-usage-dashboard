@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const state = { report: null, loading: false };
+const demoMode = new URLSearchParams(location.search).has('demo');
 const compact = n => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
 const integer = n => new Intl.NumberFormat('en').format(Math.round(n || 0));
 const money = n => `$${Number(n || 0).toLocaleString('en', { minimumFractionDigits: n < 1 ? 3 : 2, maximumFractionDigits: n < 1 ? 4 : 2 })}`;
@@ -14,7 +15,7 @@ function params(refresh = false) {
 async function load(refresh = false) {
   if (state.loading) return; state.loading = true; $('refresh').classList.add('spinning'); $('error').classList.add('hidden');
   try {
-    const response = await fetch(`/api/usage?${params(refresh)}`); if (!response.ok) throw new Error(`Server returned ${response.status}`);
+    const response = await fetch(demoMode ? '/demo.json' : `/api/usage?${params(refresh)}`); if (!response.ok) throw new Error(`Server returned ${response.status}`);
     state.report = await response.json(); render(state.report);
   } catch (e) { $('error').textContent = `Could not load usage: ${e.message}`; $('error').classList.remove('hidden'); }
   finally { state.loading = false; $('refresh').classList.remove('spinning'); }
@@ -73,5 +74,5 @@ $('refresh').onclick=()=>load(true); $('search').addEventListener('input',()=>st
 $('theme').onclick=()=>{ document.documentElement.classList.toggle('light'); localStorage.setItem('theme',document.documentElement.classList.contains('light')?'light':'dark'); };
 if(localStorage.getItem('theme')==='light') document.documentElement.classList.add('light');
 document.querySelector('.mobile-menu')?.addEventListener('click',()=>document.querySelector('aside').classList.toggle('open')); document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>document.querySelector('aside').classList.remove('open'));
-let liveTimer; new EventSource('/api/events').addEventListener('refresh',()=>{ clearTimeout(liveTimer); liveTimer=setTimeout(()=>load(),500); });
+let liveTimer; if(!demoMode)new EventSource('/api/events').addEventListener('refresh',()=>{ clearTimeout(liveTimer); liveTimer=setTimeout(()=>load(),500); });
 load();
